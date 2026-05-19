@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>灵枢 · 中文 AI Skill 中枢</title>
+<meta name="description" content="灵感来了，直接导入。面向普通人的中文 AI Skill 知识库。">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app-container">
+  <!-- ===== 导航 ===== -->
+  <nav class="nav">
+    <a class="nav-brand" onclick="showView('home')">灵 枢</a>
+    <div class="nav-links">
+      <button class="nav-link active" data-view="home" onclick="showView('home')">探索 Skill</button>
+      <button class="nav-link" data-view="publisher" onclick="showView('publisher')">发布 Skill</button>
+      <button class="nav-link" data-view="favorites" onclick="showView('favorites')">收藏</button>
+      <label class="toggle-switch" title="高级模式">
+        <span style="font-size:0.75rem;">高级</span>
+        <input type="checkbox" id="advancedToggle" onchange="toggleAdvanced()">
+        <span class="toggle-track"></span>
+      </label>
+    </div>
+  </nav>
+
+  <!-- ===== 首页视图 ===== -->
+  <div id="view-home" class="view">
+    <section class="hero">
+      <h1 class="hero-title">你想让 AI 帮你<span class="accent">做什么</span>？</h1>
+      <p class="hero-subtitle">搜索、预览并导入全中文 AI Skill</p>
+
+      <div class="search-wrapper">
+        <div class="search-box">
+          <input
+            type="text"
+            class="search-input"
+            id="searchInput"
+            placeholder="我想做一个小红书选题助手"
+            onkeydown="if(event.key==='Enter') doSearch()"
+            onfocus="stopCarousel()"
+            onblur="startCarousel()"
+          >
+          <button class="search-btn" onclick="doSearch()">搜 索</button>
+        </div>
+      </div>
+
+      <div class="entry-actions">
+        <button class="btn btn-primary" onclick="showView('quiz')">我想找 Skill</button>
+        <button class="btn btn-outline" onclick="showView('publisher')">我想发布 Skill</button>
+        <button class="btn btn-ghost" onclick="showView('quiz')">不知道搜什么？让灵枢问我</button>
+      </div>
+    </section>
+
+    <!-- 今日推荐 -->
+    <section class="section" id="todaySection">
+      <div class="section-header">
+        <h2 class="section-title">今日 3 个值得试的 Skill</h2>
+        <span class="section-subtitle">每日精选</span>
+      </div>
+      <div class="today-picks" id="todayPicks"></div>
+    </section>
+
+    <!-- 场景入口 -->
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">按场景探索</h2>
+        <span class="section-subtitle">选择你想要的</span>
+      </div>
+      <div class="scene-grid" id="sceneGrid"></div>
+    </section>
+
+    <!-- 新手可用 -->
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">新手可用 Skill</h2>
+        <span class="section-subtitle">3 分钟上手</span>
+      </div>
+      <div class="card-grid" id="beginnerSkills"></div>
+    </section>
+
+    <footer class="footer">
+      <p class="footer-text"><span class="footer-brand">灵 枢</span> · 中文 AI Skill 中枢 · 灵感来了，直接导入</p>
+    </footer>
+  </div>
+
+  <!-- ===== 搜索结果视图 ===== -->
+  <div id="view-search" class="view" style="display:none;">
+    <section class="section">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:32px;flex-wrap:wrap;">
+        <button class="btn btn-ghost" onclick="showView('home')" style="padding:8px 12px;">← 返回首页</button>
+        <h2 class="section-title" style="margin:0;">搜索结果</h2>
+        <span class="section-subtitle" id="searchQueryDisplay"></span>
+      </div>
+      <div class="kb-filters" id="searchFilters">
+        <span class="filter-pill active" onclick="filterSearch('all')">全部</span>
+        <span class="filter-pill" onclick="filterSearch('小白可用')">小白可用</span>
+        <span class="filter-pill" onclick="filterSearch('自媒体')">自媒体</span>
+        <span class="filter-pill" onclick="filterSearch('设计')">设计</span>
+        <span class="filter-pill" onclick="filterSearch('提效')">提效</span>
+      </div>
+      <div class="card-grid" id="searchResults"></div>
+      <div class="empty-state" id="searchEmpty" style="display:none;">
+        <span class="empty-state-icon">🔍</span>
+        <p class="empty-state-text">没有找到匹配的中文 Skill</p>
+        <p style="font-size:0.85rem;color:var(--text-tertiary);">试试换个说法，或者让灵枢问你几个问题</p>
+        <button class="btn btn-outline" style="margin-top:16px;" onclick="showView('quiz')">让灵枢问我</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== 问答流视图 ===== -->
+  <div id="view-quiz" class="view" style="display:none;">
+    <section class="quiz-container">
+      <div style="margin-bottom:24px;">
+        <button class="btn btn-ghost" onclick="showView('home')" style="padding:8px 12px;">← 返回首页</button>
+      </div>
+      <p style="text-align:center;color:var(--text-secondary);margin-bottom:32px;font-size:0.9rem;">
+        不知道怎么搜也没关系，回答几个问题，我帮你匹配最适合的中文 Skill。
+      </p>
+      <div id="quizArea"></div>
+    </section>
+  </div>
+
+  <!-- ===== 发布者视图 ===== -->
+  <div id="view-publisher" class="view" style="display:none;">
+    <section class="publisher-container">
+      <div style="margin-bottom:24px;">
+        <button class="btn btn-ghost" onclick="showView('home')" style="padding:8px 12px;">← 返回首页</button>
+      </div>
+      <div class="publisher-card" id="publisherCard">
+        <h2 class="publisher-title">丢一个 Skill 进来</h2>
+        <p class="publisher-subtitle">不用写复杂介绍，上传或粘贴内容，我会帮你整理成中文行动卡。</p>
+
+        <textarea class="publisher-textarea" id="publisherInput" placeholder="在这里粘贴你的 SKILL.md、prompt、或任何 AI 技能描述...
+        
+比如：
+这是一个帮助小红书创作者生成选题的 skill。
+用户输入自己的身份和领域，它会输出 10 个可直接发布的选题。
+使用场景：自媒体创作、小红书、内容规划。
+适合小白，不需要配置。"></textarea>
+
+        <div class="publisher-methods">
+          <span style="font-size:0.8rem;color:var(--text-tertiary);line-height:2;">也支持：</span>
+          <button class="method-btn" onclick="simulateUpload('zip')">📦 上传 zip</button>
+          <button class="method-btn" onclick="simulateUpload('html')">🌐 上传 html</button>
+          <button class="method-btn" onclick="simulateUpload('SKILL.md')">📄 上传 SKILL.md</button>
+          <button class="method-btn" onclick="simulateUpload('github')">🔗 粘贴 GitHub 链接</button>
+        </div>
+
+        <div style="margin-top:24px;display:flex;gap:12px;">
+          <button class="btn btn-primary" onclick="processPublish()">开始整理</button>
+          <button class="btn btn-ghost" onclick="clearPublisher()">清空</button>
+        </div>
+
+        <!-- 发布预览区 -->
+        <div class="publisher-preview" id="publisherPreview" style="display:none;"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== 收藏视图 ===== -->
+  <div id="view-favorites" class="view" style="display:none;">
+    <section class="section">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:32px;">
+        <button class="btn btn-ghost" onclick="showView('home')" style="padding:8px 12px;">← 返回首页</button>
+        <h2 class="section-title" style="margin:0;">我的收藏</h2>
+      </div>
+      <div class="favorites-actions">
+        <button class="btn btn-ghost" onclick="clearFavorites()" style="font-size:0.8rem;">清空收藏</button>
+      </div>
+      <div class="card-grid" id="favoritesList"></div>
+      <div class="empty-state" id="favoritesEmpty">
+        <span class="empty-state-icon">💛</span>
+        <p class="empty-state-text">还没有收藏任何 Skill</p>
+        <p style="font-size:0.85rem;color:var(--text-tertiary);">去探索 Skill，看到喜欢的就收藏起来</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== 知识库视图 (集成在首页下方或独立) ===== -->
+  <div id="view-kb" class="view" style="display:none;">
+    <section class="section">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:32px;flex-wrap:wrap;">
+        <button class="btn btn-ghost" onclick="showView('home')" style="padding:8px 12px;">← 返回首页</button>
+        <h2 class="section-title" style="margin:0;">知识库</h2>
+        <span class="section-subtitle">按意图浏览</span>
+      </div>
+      <div class="kb-filters" id="kbFilters">
+        <span class="filter-pill active" onclick="filterKB('all')">全部</span>
+        <span class="filter-pill" onclick="filterKB('我想创作')">我想创作</span>
+        <span class="filter-pill" onclick="filterKB('我想设计')">我想设计</span>
+        <span class="filter-pill" onclick="filterKB('我想提效')">我想提效</span>
+        <span class="filter-pill" onclick="filterKB('我想好玩')">我想好玩</span>
+      </div>
+      <div class="card-grid" id="kbList"></div>
+    </section>
+  </div>
+</div>
+
+<!-- ===== Detail Overlay ===== -->
+<div class="detail-overlay" id="detailOverlay" onclick="closeDetail()"></div>
+<div class="detail-panel" id="detailPanel">
+  <button class="detail-close" onclick="closeDetail()">✕</button>
+  <div id="detailContent"></div>
+</div>
+
+<!-- ===== Toast ===== -->
+<div class="toast" id="toast"></div>
+
+<script src="data/skills.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
